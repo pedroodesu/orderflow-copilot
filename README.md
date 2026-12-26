@@ -5,9 +5,9 @@
 AI agents on top of [OrderFlow ERP](https://github.com/pedroodesu/orderflow-erp),
 built with Java and the Model Context Protocol (MCP).
 
-**Status:** an MCP server with read tools and actions. The read tools were tested
-by hand with MCP Inspector against a local ERP. The actions and the Docker image
-have not been tested against a running ERP yet.
+**Status:** an MCP server and a first agent. The read tools and actions were
+tested by hand with MCP Inspector against a local ERP. The agent has not been
+tested with a real model, and the Docker image not against a running ERP.
 
 ## Design
 
@@ -39,6 +39,46 @@ have not been tested against a running ERP yet.
 - The ERP role still applies. The default user, `auditor`, cannot change
   anything: set `ORDERFLOW_USERNAME` to `sales`, `warehouse`, `finance` or
   `admin`.
+
+## Agent
+
+A console chat that uses a language model and the MCP server. It asks you to type
+`yes` before any change.
+
+It works with OpenAI-compatible providers that support tool calling. The default
+is the Gemini API, which has a free tier with rate limits
+([get a key](https://aistudio.google.com/apikey)). On free tiers your prompts may
+be used by the provider, so use only sample data.
+
+| Variable | Default |
+|---|---|
+| `LLM_API_KEY` | none, required |
+| `LLM_BASE_URL` | Gemini |
+| `LLM_MODEL` | `gemini-3.1-flash-lite` |
+
+Run from the project folder, with the ERP running:
+
+```powershell
+.\mvnw.cmd package
+```
+
+```powershell
+.\mvnw.cmd -f agent/pom.xml package
+```
+
+```powershell
+$env:ORDERFLOW_PASSWORD = Read-Host "ERP password"
+```
+
+```powershell
+$env:LLM_API_KEY = Read-Host "Model API key"
+```
+
+```powershell
+java -jar agent/target/orderflow-agent.jar
+```
+
+Set `ORDERFLOW_USERNAME` to change what the agent is allowed to do.
 
 ## Requirements
 
@@ -98,7 +138,7 @@ which STDIO needs.
 
 - [x] Read-only tools
 - [x] Actions with human confirmation
-- [ ] First agent
+- [x] First agent
 - [ ] Orchestrator and specialist agents
 
 ## License
