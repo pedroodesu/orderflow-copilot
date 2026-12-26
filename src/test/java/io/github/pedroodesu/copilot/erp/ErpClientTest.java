@@ -2,15 +2,18 @@ package io.github.pedroodesu.copilot.erp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.client.ExpectedCount.once;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withUnauthorizedRequest;
 
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -63,6 +66,19 @@ class ErpClientTest {
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
 
         assertEquals("[]", client.getJson("/api/audit", Map.of("entityId", "A&B")));
+        server.verify();
+    }
+
+    @Test
+    void explainsWhyTheErpRefusedAnAction() {
+        ErpClient client = client("secret");
+        expectLogin("first");
+        server.expect(once(), requestTo("http://erp/api/orders/SO-1/ship"))
+                .andRespond(withStatus(HttpStatus.CONFLICT));
+
+        IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> client.post("/api/orders/{orderNumber}/ship", null, "SO-1"));
+        assertTrue(error.getMessage().contains("status"));
         server.verify();
     }
 
