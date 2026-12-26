@@ -5,7 +5,7 @@
 AI agents on top of [OrderFlow ERP](https://github.com/pedroodesu/orderflow-erp),
 built with Java and the Model Context Protocol (MCP).
 
-**Status:** first step, a read-only MCP server. It has not yet been tested against
+**Status:** a read-only MCP server. It has not yet been tested against
 a running ERP.
 
 ## Design
@@ -19,6 +19,14 @@ a running ERP.
 | Tool          | What it does                                |
 |---------------|---------------------------------------------|
 | `list_orders` | Lists sales orders, optionally by status    |
+| `list_stock` | Stock, reserved and available quantity |
+| `list_invoices` | Invoices with balance and status |
+| `get_trial_balance` | Trial balance |
+| `get_receivables_aging` | Open balance by days late |
+| `get_receivables_reconciliation` | Ledger compared with the invoices |
+| `list_ledger_accounts` | Chart of accounts |
+| `list_ledger_entries` | Journal lines |
+| `list_audit_events` | Audit trail, with optional filters |
 
 ## Requirements
 
@@ -57,9 +65,26 @@ In the page that opens, connect, open **Tools** and run `list_orders`. If the
 login fails, check that the Inspector passes `ORDERFLOW_PASSWORD` to the server
 (add it under its environment variables).
 
+## Docker
+
+Not yet tested against a running ERP. CI only builds the image and checks that
+the server starts and lists its tools.
+
+```powershell
+docker build -t orderflow-copilot .
+```
+
+```powershell
+npx @modelcontextprotocol/inspector docker run -i --rm -e ORDERFLOW_PASSWORD orderflow-copilot
+```
+
+Inside the container the ERP address is `http://host.docker.internal:8080`.
+Set `ORDERFLOW_PASSWORD` first, as shown above. The `-i` keeps the input open,
+which STDIO needs.
+
 ## Roadmap
 
-- [ ] Read-only tools (orders done; stock, invoices, reports, ledger, audit)
+- [x] Read-only tools
 - [ ] Actions with human confirmation
 - [ ] First agent
 - [ ] Orchestrator and specialist agents
