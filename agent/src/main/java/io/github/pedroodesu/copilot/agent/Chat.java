@@ -2,6 +2,7 @@ package io.github.pedroodesu.copilot.agent;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.boot.CommandLineRunner;
@@ -46,7 +47,12 @@ public class Chat implements CommandLineRunner {
                 continue;
             }
             try {
-                terminal.print(chat.prompt().user(line).call().content());
+                terminal.print(chat.prompt()
+                        // The memory is kept per conversation; the console has one
+                        .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, "console"))
+                        .user(line)
+                        .call()
+                        .content());
             } catch (RuntimeException e) {
                 terminal.print("Error: " + e.getMessage());
             }
