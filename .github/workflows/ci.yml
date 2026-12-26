@@ -33,3 +33,22 @@ jobs:
         run: docker build -t orderflow-copilot .
       - name: MCP smoke test in the container
         run: bash .github/scripts/smoke-test.sh docker run -i --rm orderflow-copilot
+
+  agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Package the server and the agent
+        run: |
+          bash mvnw -B package -DskipTests
+          bash mvnw -B -f agent/pom.xml package
+      # The key is fake: the model is never called
+      - name: Agent smoke test
+        run: |
+          echo exit | LLM_API_KEY=fake timeout 60 java -jar agent/target/orderflow-agent.jar | tee agent.log
+          grep -q "15 tools" agent.log
