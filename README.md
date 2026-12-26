@@ -5,8 +5,9 @@
 AI agents on top of [OrderFlow ERP](https://github.com/pedroodesu/orderflow-erp),
 built with Java and the Model Context Protocol (MCP).
 
-**Status:** a read-only MCP server. It has not yet been tested against
-a running ERP.
+**Status:** an MCP server with read tools and actions. The read tools were tested
+by hand with MCP Inspector against a local ERP. The actions and the Docker image
+have not been tested against a running ERP yet.
 
 ## Design
 
@@ -27,6 +28,17 @@ a running ERP.
 | `list_ledger_accounts` | Chart of accounts |
 | `list_ledger_entries` | Journal lines |
 | `list_audit_events` | Audit trail, with optional filters |
+
+## Actions
+
+`create_order`, `book_order`, `cancel_order`, `ship_order`, `invoice_order` and
+`pay_invoice` change data.
+
+- Each one asks **you** to approve, through MCP elicitation. The model cannot
+  approve for you. A client without elicitation changes nothing.
+- The ERP role still applies. The default user, `auditor`, cannot change
+  anything: set `ORDERFLOW_USERNAME` to `sales`, `warehouse`, `finance` or
+  `admin`.
 
 ## Requirements
 
@@ -85,7 +97,7 @@ which STDIO needs.
 ## Roadmap
 
 - [x] Read-only tools
-- [ ] Actions with human confirmation
+- [x] Actions with human confirmation
 - [ ] First agent
 - [ ] Orchestrator and specialist agents
 
