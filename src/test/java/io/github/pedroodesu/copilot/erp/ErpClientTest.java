@@ -8,6 +8,8 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withUnauthorizedRequest;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -51,6 +53,17 @@ class ErpClientTest {
     @Test
     void asksForThePasswordWhenItIsMissing() {
         assertThrows(IllegalStateException.class, client("")::listOrders);
+    }
+
+    @Test
+    void encodesQueryValues() {
+        ErpClient client = client("secret");
+        expectLogin("first");
+        server.expect(once(), requestTo("http://erp/api/audit?entityId=A%26B"))
+                .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+
+        assertEquals("[]", client.getJson("/api/audit", Map.of("entityId", "A&B")));
+        server.verify();
     }
 
     private ErpClient client(String password) {

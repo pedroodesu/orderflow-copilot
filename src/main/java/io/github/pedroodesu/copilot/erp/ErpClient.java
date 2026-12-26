@@ -3,6 +3,7 @@ package io.github.pedroodesu.copilot.erp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -34,23 +35,37 @@ public class ErpClient {
     }
 
     public List<OrderSummary> listOrders() {
+        return withRetry(() -> request("/api/orders", Map.of())
+                .body(new ParameterizedTypeReference<List<OrderSummary>>() {
+                }));
+    }
+
+    /** Returns the ERP response as it is, for reads that need no processing here. */
+    public String getJson(String path, Map<String, ?> query) {
+        return withRetry(() -> request(path, query).body(String.class));
+    }
+
+    private <T> T withRetry(Supplier<T> call) {
         try {
-            return getOrders();
+            return call.get();
         } catch (HttpClientErrorException.Unauthorized e) {
             // The ERP may have restarted with another secret: sign in again, once
             expiresAt = Instant.MIN;
-            return getOrders();
+            return call.get();
         }
     }
 
-    private List<OrderSummary> getOrders() {
+    private RestClient.ResponseSpec request(String path, Map<String, ?> query) {
         String bearer = token();
         return http.get()
-                .uri("/api/orders")
+                .uri(builder -> {
+                    builder.path(path);
+                    // Values go in as variables, so they are always encoded
+                    query.keySet().forEach(name -> builder.queryParam(name, "{" + name + "}"));
+                    return builder.build(query);
+                })
                 .headers(headers -> headers.setBearerAuth(bearer))
-                .retrieve()
-                .body(new ParameterizedTypeReference<List<OrderSummary>>() {
-                });
+                .retrieve();
     }
 
     private synchronized String token() {
