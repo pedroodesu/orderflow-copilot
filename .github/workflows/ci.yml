@@ -24,3 +24,12 @@ jobs:
         run: bash mvnw -B package
       - name: MCP smoke test
         run: bash .github/scripts/smoke-test.sh
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t orderflow-copilot .
+      - name: MCP smoke test in the container
+        run: bash .github/scripts/smoke-test.sh docker run -i --rm orderflow-copilot
