@@ -17,6 +17,7 @@ fi
 
 cat response.jsonl
 for tool in list_orders list_stock list_invoices get_trial_balance get_receivables_aging \
-    get_receivables_reconciliation list_ledger_accounts list_ledger_entries list_audit_events; do
+    get_receivables_reconciliation list_ledger_accounts list_ledger_entries list_audit_events \
+    create_order book_order cancel_order ship_order invoice_order pay_invoice; do
   grep -q "\"$tool\"" response.jsonl || { echo "Missing tool: $tool"; exit 1; }
 done

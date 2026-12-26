@@ -45,6 +45,39 @@ public class ErpClient {
         return withRetry(() -> request(path, query).body(String.class));
     }
 
+    /** Changes data in the ERP. Call it only after the user approved. */
+    public String post(String path, Object body, Object... pathVariables) {
+        try {
+            // A 401 means nothing was executed, so trying again is safe
+            return withRetry(() -> {
+                String bearer = token();
+                RestClient.RequestBodySpec request = http.post()
+                        .uri(path, pathVariables)
+                        .headers(headers -> headers.setBearerAuth(bearer));
+                if (body != null) {
+                    request.contentType(MediaType.APPLICATION_JSON).body(body);
+                }
+                return request.retrieve().body(String.class);
+            });
+        } catch (HttpClientErrorException e) {
+            throw new IllegalStateException("The ERP refused the action: " + reason(e), e);
+        }
+    }
+
+    public String username() {
+        return properties.username();
+    }
+
+    private static String reason(HttpClientErrorException e) {
+        return switch (e.getStatusCode().value()) {
+            case 400 -> "invalid data, unknown customer or product, or amount above the balance";
+            case 403 -> "the role of this user is not allowed to do it";
+            case 404 -> "order or invoice not found";
+            case 409 -> "the current status does not allow it";
+            default -> "HTTP " + e.getStatusCode().value();
+        };
+    }
+
     private <T> T withRetry(Supplier<T> call) {
         try {
             return call.get();
