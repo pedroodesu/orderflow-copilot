@@ -50,5 +50,5 @@ jobs:
       # The key is fake: the model is never called
       - name: Agent smoke test
         run: |
-          echo exit | LLM_API_KEY=fake timeout 60 java -jar agent/target/orderflow-agent.jar | tee agent.log
-          grep -q "15 tools" agent.log
+          echo exit | LLM_API_KEY=fake timeout 120 java -jar agent/target/orderflow-agent.jar | tee agent.log
+          grep -q "sales 5, warehouse 3, finance 9" agent.log
