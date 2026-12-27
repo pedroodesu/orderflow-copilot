@@ -5,10 +5,10 @@
 AI agents on top of [OrderFlow ERP](https://github.com/pedroodesu/orderflow-erp),
 built with Java and the Model Context Protocol (MCP).
 
-**Status:** an MCP server and a console agent with three specialists. The read
-tools and actions were tested by hand with MCP Inspector against a local ERP, and
-the first single agent with Gemini. The orchestrator and the specialists have not
-been tested with a real model yet, and the Docker image not against a running ERP.
+**Status:** an MCP server and a console agent with three specialists. Tested by
+hand against a local ERP: the read tools and actions with MCP Inspector, the
+orchestrator and its specialists with Gemini, and the Docker image with MCP
+Inspector.
 
 ## Design
 
@@ -149,8 +149,8 @@ login fails, check that the Inspector passes `ORDERFLOW_PASSWORD` to the server
 
 ## Docker
 
-Not yet tested against a running ERP. CI only builds the image and checks that
-the server starts and lists its tools.
+Tested by hand against a local ERP. CI only builds the image and checks that the
+server starts and lists its tools.
 
 ```powershell
 docker build -t orderflow-copilot .
