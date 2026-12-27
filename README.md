@@ -10,6 +10,8 @@ hand against a local ERP: the read tools and actions with MCP Inspector, the
 orchestrator and its specialists with Gemini, and the Docker image with MCP
 Inspector.
 
+![An order created, booked, shipped and invoiced by the three agents, with an approval for each change](docs/demo.png)
+
 ## Design
 
 - The server uses only the ERP REST API, never the database.

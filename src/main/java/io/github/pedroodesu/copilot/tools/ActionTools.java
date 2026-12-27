@@ -3,6 +3,7 @@ package io.github.pedroodesu.copilot.tools;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import io.github.pedroodesu.copilot.erp.ErpClient;
 import org.springframework.ai.mcp.annotation.McpTool;
@@ -28,7 +29,10 @@ public class ActionTools {
             description = "Creates a sales order. Asks the user for approval",
             annotations = @McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = true))
     public String createOrder(McpSyncRequestContext context, String customerCode, List<OrderLine> lines) {
-        return gate.run(context, "Create an order for " + customerCode + " with " + lines + " as user " + erp.username() + "?",
+        String items = lines.stream()
+                .map(line -> line.quantity() + " x " + line.sku())
+                .collect(Collectors.joining(", "));
+        return gate.run(context, "Create an order for " + customerCode + " with " + items + " as user " + erp.username() + "?",
                 () -> erp.post("/api/orders", Map.of("customerCode", customerCode, "lines", lines)));
     }
 
