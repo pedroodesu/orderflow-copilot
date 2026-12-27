@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class AgentApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(AgentApplication.class, args);
+        // Client libraries may leave threads running, so end the process explicitly
+        System.exit(SpringApplication.exit(SpringApplication.run(AgentApplication.class, args)));
     }
 }
