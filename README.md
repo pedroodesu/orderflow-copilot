@@ -5,10 +5,10 @@
 AI agents on top of [OrderFlow ERP](https://github.com/pedroodesu/orderflow-erp),
 built with Java and the Model Context Protocol (MCP).
 
-**Status:** an MCP server and a console agent with three specialists. Tested by
+**Status:** an MCP server and a console agent with four specialists. Tested by
 hand against a local ERP: the read tools and actions with MCP Inspector, the
 orchestrator and its specialists with Gemini, and the Docker image with MCP
-Inspector.
+Inspector. The auditor agent has not been tested with a real model yet.
 
 ![An order created, booked, shipped and invoiced by the three agents, with an approval for each change](docs/demo.png)
 
@@ -53,12 +53,13 @@ specialists, each one a language model with its own MCP server and ERP user.
 | Sales | `sales` | List, create, book and cancel orders, check stock |
 | Warehouse | `warehouse` | Check stock, ship orders |
 | Finance | `finance` | Invoice, receive payments, read the ledger and reports |
+| Auditor | `auditor` | Read the audit trail: who did what and when |
 
 ```mermaid
 flowchart LR
   you([You]) --> orchestrator
-  orchestrator --> sales & warehouse & finance
-  sales & warehouse & finance -->|MCP over STDIO| server[One server per agent]
+  orchestrator --> sales & warehouse & finance & auditor
+  sales & warehouse & finance & auditor -->|MCP over STDIO| server[One server per agent]
   server -->|REST| erp[OrderFlow ERP]
 ```
 
@@ -68,11 +69,13 @@ Why it is built this way:
   the role of its user again.
 - The orchestrator has no ERP tools, so it can only delegate.
 - Every change still asks you to type `yes`, and shows which user will do it.
-- No agent reads the audit trail. Use the MCP server with `auditor` for that.
 - Answers are printed without Markdown marks.
 
 One request takes several model calls, so free tier rate limits are reached
-sooner.
+sooner. The agent then says so and reminds you to check approved changes.
+
+CI runs the agent against a scripted fake model, which checks the delegation, the
+tools of the sales agent and a refused approval, without a key or an ERP.
 
 It works with OpenAI-compatible providers that support tool calling. The default
 is the Gemini API, which has a free tier with rate limits
@@ -107,9 +110,9 @@ $env:LLM_API_KEY = Read-Host "Model API key"
 java -jar agent/target/orderflow-agent.jar
 ```
 
-`ORDERFLOW_PASSWORD` is used for the three users, which suits the demo users.
-If they differ, set `ORDERFLOW_SALES_PASSWORD`, `ORDERFLOW_WAREHOUSE_PASSWORD`
-and `ORDERFLOW_FINANCE_PASSWORD`. The user names can be changed the same way,
+`ORDERFLOW_PASSWORD` is used for the four users, which suits the demo users.
+If they differ, set `ORDERFLOW_SALES_PASSWORD`, `ORDERFLOW_WAREHOUSE_PASSWORD`,
+`ORDERFLOW_FINANCE_PASSWORD` and `ORDERFLOW_AUDITOR_PASSWORD`. The user names can be changed the same way,
 with `_USERNAME`.
 
 ## Requirements

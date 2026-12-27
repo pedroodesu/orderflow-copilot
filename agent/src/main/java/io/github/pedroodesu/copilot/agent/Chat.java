@@ -13,7 +13,7 @@ public class Chat implements CommandLineRunner {
 
     private static final String INSTRUCTIONS = """
             You coordinate the agents of the Order-to-Cash process of OrderFlow ERP.
-            Ask the sales, warehouse or finance agent for every fact and every change,
+            Ask the sales, warehouse, finance or auditor agent for every fact and every change,
             and never invent data.
             An agent sees only the task you write: include order numbers, customer
             codes, products, quantities and amounts.
@@ -56,9 +56,7 @@ public class Chat implements CommandLineRunner {
                         .call()
                         .content()));
             } catch (RuntimeException e) {
-                // A change may have run before the failure, for example on a rate limit
-                terminal.print("Error: " + e.getMessage()
-                        + "\nIf you approved a change, check it in the ERP before asking again.");
+                terminal.print(Errors.describe(e));
             }
         }
     }
