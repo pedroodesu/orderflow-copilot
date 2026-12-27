@@ -5,9 +5,10 @@
 AI agents on top of [OrderFlow ERP](https://github.com/pedroodesu/orderflow-erp),
 built with Java and the Model Context Protocol (MCP).
 
-**Status:** an MCP server and a first agent. The read tools and actions were
-tested by hand with MCP Inspector against a local ERP. The agent has not been
-tested with a real model, and the Docker image not against a running ERP.
+**Status:** an MCP server and a console agent with three specialists. The read
+tools and actions were tested by hand with MCP Inspector against a local ERP, and
+the first single agent with Gemini. The orchestrator and the specialists have not
+been tested with a real model yet, and the Docker image not against a running ERP.
 
 ## Design
 
@@ -40,10 +41,36 @@ tested with a real model, and the Docker image not against a running ERP.
   anything: set `ORDERFLOW_USERNAME` to `sales`, `warehouse`, `finance` or
   `admin`.
 
-## Agent
+## Agents
 
-A console chat that uses a language model and the MCP server. It asks you to type
-`yes` before any change.
+A console chat. An orchestrator reads your request and delegates it to
+specialists, each one a language model with its own MCP server and ERP user.
+
+| Agent | ERP user | Can do |
+|---|---|---|
+| Sales | `sales` | List, create, book and cancel orders, check stock |
+| Warehouse | `warehouse` | Check stock, ship orders |
+| Finance | `finance` | Invoice, receive payments, read the ledger and reports |
+
+```mermaid
+flowchart LR
+  you([You]) --> orchestrator
+  orchestrator --> sales & warehouse & finance
+  sales & warehouse & finance -->|MCP over STDIO| server[One server per agent]
+  server -->|REST| erp[OrderFlow ERP]
+```
+
+Why it is built this way:
+
+- Least privilege: an agent gets only the tools of its job, and the ERP checks
+  the role of its user again.
+- The orchestrator has no ERP tools, so it can only delegate.
+- Every change still asks you to type `yes`, and shows which user will do it.
+- No agent reads the audit trail. Use the MCP server with `auditor` for that.
+- Answers are printed without Markdown marks.
+
+One request takes several model calls, so free tier rate limits are reached
+sooner.
 
 It works with OpenAI-compatible providers that support tool calling. The default
 is the Gemini API, which has a free tier with rate limits
@@ -78,7 +105,10 @@ $env:LLM_API_KEY = Read-Host "Model API key"
 java -jar agent/target/orderflow-agent.jar
 ```
 
-Set `ORDERFLOW_USERNAME` to change what the agent is allowed to do.
+`ORDERFLOW_PASSWORD` is used for the three users, which suits the demo users.
+If they differ, set `ORDERFLOW_SALES_PASSWORD`, `ORDERFLOW_WAREHOUSE_PASSWORD`
+and `ORDERFLOW_FINANCE_PASSWORD`. The user names can be changed the same way,
+with `_USERNAME`.
 
 ## Requirements
 
@@ -139,7 +169,7 @@ which STDIO needs.
 - [x] Read-only tools
 - [x] Actions with human confirmation
 - [x] First agent
-- [ ] Orchestrator and specialist agents
+- [x] Orchestrator and specialist agents
 
 ## License
 
