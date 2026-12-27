@@ -17,7 +17,7 @@ public class ConsoleApproval {
         this.terminal = terminal;
     }
 
-    @McpElicitation(clients = "orderflow")
+    @McpElicitation(clients = { "sales", "warehouse", "finance" })
     public ElicitResult approve(ElicitRequest request) {
         terminal.print("\nApproval needed: " + request.message());
         String answer = terminal.ask("Type yes to approve: ");
