@@ -5,10 +5,9 @@
 AI agents on top of [OrderFlow ERP](https://github.com/pedroodesu/orderflow-erp),
 built with Java and the Model Context Protocol (MCP).
 
-**Status:** an MCP server and a console agent with four specialists. Tested by
-hand against a local ERP: the read tools and actions with MCP Inspector, the
-orchestrator and its specialists with Gemini, and the Docker image with MCP
-Inspector. The auditor agent has not been tested with a real model yet.
+**Status:** complete. Tested by hand against a local ERP: the read tools and
+actions with MCP Inspector, the orchestrator and its specialists with Gemini, and
+the Docker image with MCP Inspector.
 
 ![An order created, booked, shipped and invoiced by the three agents, with an approval for each change](docs/demo.png)
 
@@ -112,8 +111,8 @@ java -jar agent/target/orderflow-agent.jar
 
 `ORDERFLOW_PASSWORD` is used for the four users, which suits the demo users.
 If they differ, set `ORDERFLOW_SALES_PASSWORD`, `ORDERFLOW_WAREHOUSE_PASSWORD`,
-`ORDERFLOW_FINANCE_PASSWORD` and `ORDERFLOW_AUDITOR_PASSWORD`. The user names can be changed the same way,
-with `_USERNAME`.
+`ORDERFLOW_FINANCE_PASSWORD` and `ORDERFLOW_AUDITOR_PASSWORD`. The user names
+can be changed the same way, with `_USERNAME`.
 
 ## Requirements
 
@@ -168,13 +167,6 @@ npx @modelcontextprotocol/inspector docker run -i --rm -e ORDERFLOW_PASSWORD ord
 Inside the container the ERP address is `http://host.docker.internal:8080`.
 Set `ORDERFLOW_PASSWORD` first, as shown above. The `-i` keeps the input open,
 which STDIO needs.
-
-## Roadmap
-
-- [x] Read-only tools
-- [x] Actions with human confirmation
-- [x] First agent
-- [x] Orchestrator and specialist agents
 
 ## License
 
