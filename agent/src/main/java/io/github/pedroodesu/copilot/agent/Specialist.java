@@ -17,7 +17,11 @@ enum Specialist {
             "Finance: invoice orders, receive payments, read invoices, the ledger and the reports",
             Set.of("list_orders", "list_invoices", "get_trial_balance", "get_receivables_aging",
                     "get_receivables_reconciliation", "list_ledger_accounts", "list_ledger_entries",
-                    "invoice_order", "pay_invoice"));
+                    "invoice_order", "pay_invoice")),
+
+    AUDITOR("auditor",
+            "Audit: read the audit trail to tell who did what and when. It cannot change anything",
+            Set.of("list_audit_events"));
 
     private final String connection;
     private final String job;
